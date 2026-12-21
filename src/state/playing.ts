@@ -188,7 +188,9 @@ export async function playOrSay(id: string, choice: Choice = {}): Promise<boolea
 export async function reopen(request: Parameters<NonNullable<import('@frameplayer/plugin').Plugin['open']>>[0]): Promise<Film | Refusal | void> {
   const { key, source, prepare, variant } = request;
   const refuse = (refusal: Refusal): Refusal | void => (prepare ? undefined : refusal);
-  // Of a server they have since left.
+  // A key may come from somebody else's player (`room`), and it goes into the path of a request: the server's are digits.
+  if (!/^\d+$/.test(key)) return refuse({ refused: 'unavailable' });
+  // Of a server they have since left, or in a room one that is not theirs.
   if (!plex.account?.server || source !== plex.account.server.serverId) return refuse({ refused: 'unavailable', action: { section: 'library' } });
   if (!plex.allowed) return refuse({ refused: 'no-access', action: { section: 'library' } });
   if (!plex.signedIn) return refuse({ refused: 'sign-in', action: { section: 'library' } });

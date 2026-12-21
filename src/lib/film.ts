@@ -118,6 +118,9 @@ export function filmOf({ api, item, decision, how, choice = {}, serverId, episod
   const film: Film = {
     key: item.ratingKey,
     source: serverId,
+    // Watched together: the item's number and the server's own name (not its address) are the same for everybody the
+    // server is shared with, and open nothing without an account there.
+    shareable: true,
     url: whole ? api.fileUrl(part) : api.streamUrl(item.ratingKey, how),
     title: playTitle(item),
     headers: api.streamHeaders(how.session),

@@ -72,6 +72,9 @@ player's start screen.
   the server knows them (Skip), the whole show as the queue, a film's versions in the player's audio menu, and in a
   converted stream its soundtracks too.
 - **Progress** goes to the server while a film plays, so every device goes on from the same place.
+- **Watching together**: once you agree to show the room what you watch, the others who have an account on the same
+  server can open the film with their own copy of the plugin. The room is told the film's number and the server's
+  identifier, never its address or a token.
 
 The server is always asked whether it will play a title. When it will not (playing away from home may need a paid
 plan of Plex's), the plugin shows the server's own words and does not try another way.

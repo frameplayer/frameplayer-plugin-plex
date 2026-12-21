@@ -102,6 +102,30 @@ describe('the film', () => {
   });
 });
 
+describe('in a room', () => {
+  test('a film may be opened by the others: its key and its server are the same for all of them, and are no address', async () => {
+    const fake = fakePlex();
+    await watch(viewer(fake), async (run) => {
+      const film = await run.open({ key: ID.charade, source: SERVER_ID, room: true });
+      expect(film).toMatchObject({ key: ID.charade, source: SERVER_ID, shareable: true });
+      // Another server: theirs is not asked for a title that only has the same number.
+      const asked = fake.requests.length;
+      expect(await run.open({ key: ID.charade, source: 'machine-2', room: true })).toMatchObject({ refused: 'unavailable' });
+      expect(fake.requests.length).toBe(asked);
+    });
+  });
+
+  test('a key that is no number of a title is not put into a request', async () => {
+    const fake = fakePlex();
+    await watch(viewer(fake), async (run) => {
+      for (const key of ['../../:/scrobble?key=11', '11/children', '11?x=1', '']) {
+        expect(await run.open({ key, source: SERVER_ID, room: true })).toMatchObject({ refused: 'unavailable' });
+      }
+      expect(fake.requests).toEqual([]);
+    });
+  });
+});
+
 describe('the reports', () => {
   test('say where the film is, under one session', async () => {
     const fake = fakePlex();
