@@ -40,6 +40,11 @@ describe('the first page', () => {
       const at = new URL(card.props.image);
       expect(at.origin + at.pathname).toBe(`${SERVER}/photo/:/transcode`);
       expect(at.searchParams.get('X-Plex-Token')).toBe(PICTURES);
+      // A library's own picture is asked for whether the server names it in its list or not.
+      const tile = (name: string) => new URL(page.find('card', name).props.image).searchParams;
+      expect(tile('Films').get('url')).toBe('/library/sections/1/composite/296?width=640&height=360');
+      expect(tile('Films').get('X-Plex-Token')).toBe(PICTURES);
+      expect(tile('Shows').get('url')).toBe('/library/sections/2/composite/1');
       expect(page.text).not.toContain('server-1');
       for (const r of fake.requests) expect(JSON.stringify(r.query)).not.toMatch(/server-1|account-1/);
       expect(fake.requests.every((r) => r.token === 'server-1')).toBe(true);

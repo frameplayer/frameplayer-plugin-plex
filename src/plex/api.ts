@@ -8,7 +8,7 @@
 
 import manifest from '../../plugin.json';
 import { query, type QueryValue } from '../lib/util';
-import type { Container, Media, Part } from './types';
+import type { Container, Directory, Media, Part } from './types';
 
 export const CLIENT = 'Frame Player';
 /** The plugin's version, as the server's list of devices shows it. */
@@ -144,6 +144,10 @@ export function connect(place: Place, token: string | null, pictures = '') {
     'X-Plex-Client-Profile-Extra': how.profile,
   });
 
+  /** A picture, made as large as it is drawn. One of a person is kept by Plex, and the server fetches it for us: no other server is asked. */
+  const image = (path: string | undefined, width: number, height: number): string | undefined =>
+    path ? `${place.address}/photo/:/transcode${query({ url: path, width, height, minSize: 1, upscale: 0, 'X-Plex-Token': pictures })}` : undefined;
+
   return {
     place,
 
@@ -211,11 +215,15 @@ export function connect(place: Place, token: string | null, pictures = '') {
 
     // ---- Addresses the player loads by itself ----
 
-    /** A picture, made as large as it is drawn. One of a person is kept by Plex, and the server fetches it for us: no other server is asked. */
-    image(path: string | undefined, width: number, height: number): string | undefined {
-      if (!path) return undefined;
-      return `${place.address}/photo/:/transcode${query({ url: path, width, height, minSize: 1, upscale: 0, 'X-Plex-Token': pictures })}`;
-    },
+    image,
+    /**
+     * A library's picture: a few of its posters, which the server puts together itself. The documentation has its
+     * address in the list of libraries (`composite`); a real server (1.43.6) leaves it out there and answers it all
+     * the same. The number at its end may be any: this one moves with what the library holds, so that a picture kept
+     * by the player is not an old one.
+     */
+    libraryImage: (library: Directory, width: number, height: number): string | undefined =>
+      image(library.composite ?? `/library/sections/${library.key}/composite/${library.contentChangedAt ?? library.updatedAt ?? 0}${query({ width, height })}`, width, height),
     /** The file itself, as it is on the server. */
     fileUrl: (part: Part): string => place.address + part.key,
     /** A stream the server makes for this player. */

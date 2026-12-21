@@ -147,6 +147,9 @@ export interface Directory extends Tag {
   composite?: string;
   art?: string;
   thumb?: string;
+  updatedAt?: number;
+  /** Moves on when what a library holds changed. */
+  contentChangedAt?: number;
   /** Kept off the home page (1), or off the search too (2). */
   hidden?: number;
 }

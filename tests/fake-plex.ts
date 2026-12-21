@@ -148,7 +148,7 @@ export function fakePlex() {
     if (path === '/security/token') return state.pictures ? { token: PICTURES } : 400;
     if (path === '/library/sections/all') {
       return { Directory: [
-        { key: ID.movies, type: 'movie', title: 'Films', composite: '/library/sections/1/composite/1' }, { key: ID.shows, type: 'show', title: 'Shows', composite: '/library/sections/2/composite/1' }, { key: ID.music, type: 'artist', title: 'Music' },
+        { key: ID.movies, type: 'movie', title: 'Films', contentChangedAt: 296 }, { key: ID.shows, type: 'show', title: 'Shows', composite: '/library/sections/2/composite/1' }, { key: ID.music, type: 'artist', title: 'Music' },
       ] };
     }
     if (path === '/hubs/continueWatching') {
