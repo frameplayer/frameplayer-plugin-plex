@@ -2,6 +2,7 @@
   // A collection: what it is, and the titles it holds as a grid of posters.
   import { t } from '@frameplayer/plugin';
   import { onDestroy, untrack } from 'svelte';
+  import { menuOf } from '../components/cardMenu';
   import type { Item } from '../plex/types';
   import { backdrop, cardOf, seenOf, facts, overview, picture, secondName } from '../lib/items';
   import { collection } from '../state/library';
@@ -72,7 +73,7 @@
   {:else}
     <fp-grid label={t('collection.titles')} busy={!items && loading}>
       {#each items ?? [] as one (one.ratingKey)}
-        <fp-card {...cardOf(api, one)} onpress={() => nav.go({ kind: 'item', id: one.ratingKey, seen: seenOf(api, one) })} />
+        <fp-card {...cardOf(api, one)} {...menuOf(one)} onpress={() => nav.go({ kind: 'item', id: one.ratingKey, seen: seenOf(api, one) })} />
       {/each}
     </fp-grid>
   {/if}

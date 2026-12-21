@@ -2,6 +2,7 @@
   // A list of the viewer's own making, as one grid: what a playlist holds, or the collections of a library.
   import { t } from '@frameplayer/plugin';
   import { untrack } from 'svelte';
+  import { menuOf } from '../components/cardMenu';
   import { Kept } from '../components/BrowseKept.svelte';
   import { cardOf, seenOf } from '../lib/items';
   import { collections, playlist } from '../state/library';
@@ -28,7 +29,7 @@
   {:else}
     <fp-grid label={page.name} busy={!items}>
       {#each items ?? [] as item (item.ratingKey)}
-        <fp-card {...cardOf(plex.api!, item, 'poster')} onpress={() => nav.go({ kind: 'item', id: item.ratingKey, seen: seenOf(plex.api!, item) })} />
+        <fp-card {...cardOf(plex.api!, item, 'poster')} {...menuOf(item)} onpress={() => nav.go({ kind: 'item', id: item.ratingKey, seen: seenOf(plex.api!, item) })} />
       {/each}
     </fp-grid>
   {/if}

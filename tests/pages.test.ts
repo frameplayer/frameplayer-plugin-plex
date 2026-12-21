@@ -253,3 +253,155 @@ test('a show plays its next episode, and shows its seasons', async () => {
     expect(film.episodes?.map((e) => e.key)).toEqual([ID.s1e1, ID.s1e2, ID.s2e1]);
   });
 });
+
+describe("a card's menu", () => {
+  const ids = (card: any) => (card.props.menu ?? []).map((row: any) => row.id);
+  const goingOn = (page: any, run: Run) => cardsIn(page.find('shelf', run.strings['home.continue'])).map((c) => c.props.id);
+
+  test('has the marks that apply, and the way to the title in Plex Web', async () => {
+    const fake = fakePlex();
+    await watch(viewer(fake), async (run) => {
+      const page = await library(run, 'Films');
+      const card = (title: string) => page.find('card', title);
+      expect(card('Charade').props.menu).toEqual([
+        { id: 'watched', icon: 'check', label: run.strings['mark.watched'] },
+        { id: 'web', icon: 'external', label: run.strings['menu.web'] },
+      ]);
+      expect(ids(card('The Gold Rush'))).toEqual(['unwatched', 'web']);
+      // Stopped in the middle: it can be ended, and forgotten.
+      expect(ids(card('His Girl Friday'))).toEqual(['watched', 'unwatched', 'web']);
+      // A show with one episode seen, too.
+      expect(ids(cardsIn((await library(run, 'Shows')).find('grid', 'Shows'))[0])).toEqual(['watched', 'unwatched', 'web']);
+    });
+  });
+
+  test('is on titles alone: not on a library, a person, a collection or a playlist', async () => {
+    const fake = fakePlex();
+    await watch(viewer(fake), async (run) => {
+      const page = await run.mount();
+      await run.until(() => page.find('shelf', latest(run, 'Shows')));
+      expect(cardsIn(page.find('shelf', run.strings['tab.libraries'])).flatMap(ids)).toEqual([]);
+      const films = await library(run, 'Films');
+      await films.press('button', run.strings['library.collections']);
+      expect(ids(await run.until(() => films.find('card', 'Silent Classics')))).toEqual([]);
+      const found = await run.mount({ kind: 'search', query: 'keaton' });
+      expect(cardsIn(await run.until(() => found.find('shelf', run.strings['search.people']))).flatMap(ids)).toEqual([]);
+      await page.choose('tabs', 'playlists');
+      expect(ids(await run.until(() => page.find('card', 'Weekend')))).toEqual([]);
+    });
+  });
+
+  test('opens the title in Plex Web by an address without a token or the server\'s own', async () => {
+    const fake = fakePlex();
+    await watch(viewer(fake), async (run) => {
+      const page = await library(run, 'Films');
+      await page.menu(page.find('card', 'Charade'), 'web');
+      expect(run.external).toEqual([`https://app.plex.tv/desktop/#!/server/machine-1/details?key=%2Flibrary%2Fmetadata%2F${ID.charade}`]);
+      expect(run.external[0]).not.toMatch(/token|server-1|account-1|transient|192\.168/i);
+      expect(run.toasts).toEqual([]);
+    });
+  });
+
+  test('a page the player did not open is said so', async () => {
+    const fake = fakePlex();
+    await watch({ ...viewer(fake), openExternal: () => { throw new Error('no more than 3 pages a minute'); } }, async (run) => {
+      const page = await library(run, 'Films');
+      await page.menu(page.find('card', 'Charade'), 'web');
+      await run.until(() => run.toasts.includes(run.strings['error.page']));
+    });
+  });
+
+  test('on the first page, "unwatched" takes a film out of what goes on, and "watched" brings the next episode', async () => {
+    const fake = fakePlex();
+    await watch(viewer(fake), async (run) => {
+      const page = await run.mount();
+      await run.until(() => page.find('shelf', run.strings['home.continue']));
+      expect(goingOn(page, run)).toEqual([ID.friday, ID.s1e2]);
+      const card = (id: string) => cardsIn(page.find('shelf', run.strings['home.continue'])).find((c) => c.props.id === id)!;
+      await page.menu(card(ID.friday), 'unwatched');
+      await run.until(() => goingOn(page, run).join() === ID.s1e2);
+      expect(fake.sent('PUT', '/:/unscrobble').map((r) => r.query.key)).toEqual([ID.friday]);
+      await page.menu(card(ID.s1e2), 'watched');
+      await run.until(() => goingOn(page, run).join() === ID.s2e1);
+    });
+  });
+
+  test('in a search the card is drawn with its mark', async () => {
+    const fake = fakePlex();
+    await watch(viewer(fake), async (run) => {
+      const page = await run.mount({ kind: 'search', query: 'Charade' });
+      await page.menu(await run.until(() => page.find('card', 'Charade')), 'watched');
+      await run.until(() => page.find('card', 'Charade').props.watched === true);
+      expect(ids(page.find('card', 'Charade'))).toEqual(['unwatched', 'web']);
+    });
+  });
+
+  test('among the titles alike too', async () => {
+    const fake = fakePlex();
+    await watch(viewer(fake), async (run) => {
+      const page = await run.mount({ kind: 'search', query: 'Charade' });
+      await page.press(await run.until(() => page.find('card', 'Charade')));
+      const alike = () => cardsIn(page.find('shelf', run.strings['title.similar']))[0];
+      await page.menu(await run.until(alike), 'watched');
+      await run.until(() => alike().props.watched === true && alike().props.progress === undefined);
+    });
+  });
+
+  test("an episode's row, and the next episode over it", async () => {
+    const fake = fakePlex();
+    await watch(viewer(fake), async (run) => {
+      const s = run.strings;
+      const page = await run.mount({ kind: 'search', query: 'Hillbillies' });
+      await page.press(await run.until(() => page.find('card', { id: ID.show })));
+      const row = () => cardsIn(page.find('list', s['series.episodes']))[1];
+      await page.menu(await run.until(row), 'watched');
+      await run.until(() => row().props.watched === true && page.find('button', s['play.play_episode'].replace('{code}', 'S2 E1')));
+    });
+  });
+
+  test('in a random order, which is not dealt again, the card changes where it stands', async () => {
+    const fake = fakePlex();
+    await watch(viewer(fake, { views: { [ID.movies]: { sortBy: 'random', descending: false, unwatched: false, genre: '' } } }), async (run) => {
+      const s = run.strings;
+      const page = await library(run, 'Films');
+      const asked = lists(fake).length;
+      await page.menu(page.find('card', 'Charade'), 'watched');
+      await run.until(() => page.find('card', 'Charade').props.watched === true);
+      expect(lists(fake).length).toBe(asked);
+      await page.toggle(page.find('switch', s['library.unwatched']), true);
+      await run.until(() => titles(page.find('grid', 'Films')).length === 3);
+      await page.menu(page.find('card', 'Napoleon'), 'watched');
+      await run.until(() => !titles(page.find('grid', 'Films')).includes('Napoleon'));
+    });
+  });
+
+  test('a long unwatched list loses the title marked, and its next page misses none', async () => {
+    const fake = fakePlex();
+    for (let i = 0; i < 400; i++) fake.items[`9${1000 + i}`] = { ratingKey: `9${1000 + i}`, type: 'movie', title: `Reel ${i}`, titleSort: `Z${1000 + i}`, addedAt: 1 };
+    await watch(viewer(fake, { views: { [ID.movies]: { sortBy: 'titleSort', descending: false, unwatched: true, genre: '' } } }), async (run) => {
+      const page = await library(run, 'Films');
+      const shown = () => titles(page.find('grid', 'Films'));
+      for (const n of [120, 180, 240, 300, 360]) {
+        await page.fire(page.find('grid', 'Films'), 'end');
+        await run.until(() => shown().length === n);
+      }
+      await page.menu(page.find('card', 'Reel 7'), 'watched');
+      await run.until(() => shown().length === 359);
+      await page.fire(page.find('grid', 'Films'), 'end');
+      // All but the one marked and the one watched before.
+      await run.until(() => shown().length === 403);
+      expect(shown()).not.toContain('Reel 7');
+    });
+  });
+
+  test('a mark the server did not take is said so, and the card stays', async () => {
+    const fake = fakePlex();
+    await watch(viewer(fake), async (run) => {
+      const page = await library(run, 'Films');
+      fake.fail(500, /scrobble/);
+      await page.menu(page.find('card', 'Charade'), 'watched');
+      await run.until(() => run.toasts.includes(run.strings['error.unreachable']));
+      expect(page.find('card', 'Charade').props.watched).toBeFalsy();
+    });
+  });
+});

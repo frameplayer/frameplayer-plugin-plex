@@ -65,6 +65,8 @@ player's start screen.
   latest of each. **Playlists** of video. **Search**, with people.
 - **A title's page**: versions, soundtracks and subtitles to choose, Resume or From the beginning, mark as watched, the
   cast (each a way to everything they are in), More like this. **A show**: the next episode, its seasons and episodes.
+- **A card's menu** (its “…” or a right click, in Frame Player 2.0.0-beta.119 or later): mark as watched or unwatched
+  without opening the page, and open the title in Plex Web.
 - **Playing**: the file as it is whenever the player decodes it; a converted stream under the limit set in the plugin's
   settings, or when the file did not play. Subtitle files beside the film, chapters, the opening and the credits where
   the server knows them (Skip), the whole show as the queue, a film's versions in the player's audio menu, and in a
@@ -94,7 +96,8 @@ plan of Plex's), the plugin shows the server's own words and does not try anothe
 
 plex.tv (the sign-in and the list of the account's servers) and the one address the viewer chooses and allows
 (`userHosts`). Permissions: `net`, `storage`, `secrets` (the tokens), `player.open`, `playback` (the reports to the
-server), `browser` (to open plex.tv/link), `toast`.
+server), `browser` (to open plex.tv/link, and a title's page in Plex Web, app.plex.tv, when you choose it: its address
+names the server and the title, and carries no token), `toast`.
 
 The tokens are kept in the system's keychain and sent in a header. The player sends no header with a picture, so a
 picture's address carries a transient token instead, which the server makes for that and forgets within two days.

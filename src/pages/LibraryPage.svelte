@@ -3,10 +3,11 @@
   // which is remembered for the library.
   import { t } from '@frameplayer/plugin';
   import { untrack } from 'svelte';
+  import { menuOf } from '../components/cardMenu';
   import type { SortBy } from '../plex/api';
   import type { Item } from '../plex/types';
-  import { cardOf, seenOf } from '../lib/items';
-  import { genres, list, type Genre } from '../state/library';
+  import { cardOf, isWatched, seenOf } from '../lib/items';
+  import { genres, list, withMarks, type Genre } from '../state/library';
   import type { Page, PageProps } from '../state/nav.svelte';
   import { DEFAULT_VIEW, prefs, type LibraryView } from '../state/prefs.svelte';
   import { plex } from '../state/session.svelte';
@@ -107,7 +108,17 @@
   /** A mark moved (a film ended, one was marked watched): the cards on screen are read again, and change where they stand. */
   async function again(): Promise<void> {
     const now = plex.revision;
+    // The marks set here are drawn at once, and are all that a list too long to read again, or in a random order, gets.
+    items = withMarks(items, revision);
     if (!answered || loading || view.sortBy === 'random' || read > AGAIN) {
+      if (view.unwatched) {
+        // The server's list is as much shorter: the next page begins where this one now ends.
+        const left = items.filter((i) => !isWatched(i));
+        const gone = items.length - left.length;
+        items = left;
+        read = Math.max(0, read - gone);
+        total = Math.max(0, total - gone);
+      }
       keep.revision = revision = now;
       return;
     }
@@ -195,7 +206,7 @@
   {:else}
     <fp-grid label={page.name} busy={loading} page={cursor} onend={() => !loading && !ended && load()}>
       {#each items as item (item.ratingKey)}
-        <fp-card {...cardOf(plex.api!, item, 'poster')} onpress={() => nav.go({ kind: 'item', id: item.ratingKey, seen: seenOf(plex.api!, item) })} />
+        <fp-card {...cardOf(plex.api!, item, 'poster')} {...menuOf(item)} onpress={() => nav.go({ kind: 'item', id: item.ratingKey, seen: seenOf(plex.api!, item) })} />
       {/each}
     </fp-grid>
     {#if failed}

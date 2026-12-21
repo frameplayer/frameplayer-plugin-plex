@@ -1,6 +1,7 @@
 <script lang="ts">
   // A person: their portrait, and the films and shows of the viewer's libraries they are in. The server has no more of them.
   import { t } from '@frameplayer/plugin';
+  import { menuOf } from '../components/cardMenu';
   import { Kept } from '../components/BrowseKept.svelte';
   import { cardOf, portrait, seenOf } from '../lib/items';
   import { personItems } from '../state/library';
@@ -48,7 +49,7 @@
       <fp-heading level={3}>{group.title}</fp-heading>
       <fp-grid label={group.title}>
         {#each group.items as item (item.ratingKey)}
-          <fp-card {...cardOf(plex.api!, item, 'poster')} onpress={() => nav.go({ kind: 'item', id: item.ratingKey, seen: seenOf(plex.api!, item) })} />
+          <fp-card {...cardOf(plex.api!, item, 'poster')} {...menuOf(item)} onpress={() => nav.go({ kind: 'item', id: item.ratingKey, seen: seenOf(plex.api!, item) })} />
         {/each}
       </fp-grid>
     {/each}

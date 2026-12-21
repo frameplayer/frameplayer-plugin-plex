@@ -1,6 +1,7 @@
 <script lang="ts">
   // What the server found for the words typed into the player's search field: people, then titles.
   import { t } from '@frameplayer/plugin';
+  import { menuOf } from '../components/cardMenu';
   import { Kept } from '../components/BrowseKept.svelte';
   import { cardOf, personId, portrait, seenOf } from '../lib/items';
   import { search } from '../state/library';
@@ -19,9 +20,9 @@
   }
   // svelte-ignore state_referenced_locally
   const kept = new Kept(memo, 'result', () => search(query));
-  // Asked once: coming back from a title does not search again.
+  // Coming back from a title does not search again, unless a mark moved meanwhile: the ticks on the cards.
   // svelte-ignore state_referenced_locally
-  kept.attach(place, false);
+  kept.attach(place);
   const result = $derived(kept.data);
 
   $effect(() => place.title(t('search.title', { query })));
@@ -54,7 +55,7 @@
     {#if result.items.length}
       <fp-grid label={t('search.titles')}>
         {#each result.items as item (item.ratingKey)}
-          <fp-card {...cardOf(plex.api!, item, 'poster')} onpress={() => nav.go({ kind: 'item', id: item.ratingKey, seen: seenOf(plex.api!, item) })} />
+          <fp-card {...cardOf(plex.api!, item, 'poster')} {...menuOf(item)} onpress={() => nav.go({ kind: 'item', id: item.ratingKey, seen: seenOf(plex.api!, item) })} />
         {/each}
       </fp-grid>
     {/if}
