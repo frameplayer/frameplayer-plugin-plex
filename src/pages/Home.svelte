@@ -85,7 +85,7 @@
           <fp-card
             id={`library-${library.key}`}
             title={library.title ?? ''}
-            image={plex.api!.image(library.composite ?? library.art, 640, 360)}
+            image={plex.api!.libraryImage(library, 640, 360)}
             onpress={() => nav.go({ kind: 'library', id: library.key!, name: library.title ?? '', type: library.type! })}
           />
         {/each}

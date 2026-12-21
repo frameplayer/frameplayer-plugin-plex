@@ -62,6 +62,12 @@ live('a real server', () => {
   }
 
   test('the home page and a library, sorted and filtered', async () => {
+    const home = await run.mount();
+    const tile = await run.until(() => cardsIn(home.find('shelf', run.strings['tab.libraries'])).find((c) => c.props.title === movies.title), { timeout: LONG });
+    const picture = await fetch(tile.props.image);
+    expect(picture.status).toBe(200);
+    expect(picture.headers.get('content-type')).toStartWith('image/');
+    await picture.arrayBuffer();
     const page = await library(movies.title);
     const s = run.strings;
     const shown = () => titles(page.find('grid', movies.title));
