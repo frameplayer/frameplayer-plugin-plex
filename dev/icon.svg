@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- What icon.png is drawn from, at 256 by 256: Frame Player's own corners in its own orange, and a server in them. -->
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="30" y1="20" x2="226" y2="236">
+      <stop offset="0" stop-color="#ffbe5c"/><stop offset=".55" stop-color="#f58a3c"/><stop offset="1" stop-color="#d9501e"/>
+    </linearGradient>
+  </defs>
+  <path d="M28 88V62A34 34 0 0 1 62 28H88M168 28H194A34 34 0 0 1 228 62V88M228 168V194A34 34 0 0 1 194 228H168M88 228H62A34 34 0 0 1 28 194V168" fill="none" stroke="url(#g)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="70" y="78" width="116" height="44" rx="14" fill="#fff3df"/>
+  <rect x="70" y="134" width="116" height="44" rx="14" fill="#fff3df"/>
+  <circle cx="92" cy="100" r="8" fill="#a8431a"/>
+  <circle cx="92" cy="156" r="8" fill="#a8431a"/>
+</svg>
