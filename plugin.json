@@ -1,7 +1,7 @@
 {
   "id": "frameplayer.plex",
   "name": "Frame Player for Plex",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Frame Player",
   "description": "Browse and play your own Plex Media Server, with what you watch kept in step. Unofficial: not made, endorsed or supported by Plex.",
   "api": 1,
