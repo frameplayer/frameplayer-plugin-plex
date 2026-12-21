@@ -21,6 +21,26 @@
   <a href="https://github.com/frameplayer/frameplayer-plugin-plex/releases/latest">Releases</a>
 </p>
 
+<p align="center">
+  <img src="docs/title.jpg" width="820"
+       alt="A film's page: rating, description, Resume, and the choice of soundtrack and subtitles">
+</p>
+
+<p align="center">
+  <a href="docs/home.jpg"><img src="docs/home.jpg" width="24%"
+     alt="Home: what you have begun and what is next in one row, the libraries, the latest of each"></a>
+  <a href="docs/library.jpg"><img src="docs/library.jpg" width="24%"
+     alt="A library as a grid, with sorting, a genre, unwatched and collections"></a>
+  <a href="docs/series.jpg"><img src="docs/series.jpg" width="24%"
+     alt="A show: the next episode, its seasons and episodes"></a>
+  <a href="docs/search.jpg"><img src="docs/search.jpg" width="24%"
+     alt="Search across films, shows and episodes"></a>
+</p>
+
+<p align="center">
+  <sub>A film's page, Home, a library, a show and search, with an invented library. Press a picture for its full size.</sub>
+</p>
+
 **Unofficial.** Not made, endorsed or supported by Plex. Plex and Plex Media Server are trademarks of Plex, Inc.; the
 name is used only to say what the plugin works with. The icon and the glyph are drawings of our own, and Plex's logo is
 used nowhere. Made with `@frameplayer/plugin`.
