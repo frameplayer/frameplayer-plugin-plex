@@ -1,7 +1,8 @@
 <script lang="ts">
-  // "More like this": titles the server finds alike, asked once and kept in the page's memo. Nothing while empty.
+  // "More like this": titles the server finds alike, kept in the page's memo and asked again when a mark moved. Nothing while empty.
   import { t } from '@frameplayer/plugin';
   import { untrack } from 'svelte';
+  import { menuOf } from './cardMenu';
   import type { Item } from '../plex/types';
   import { cardOf, seenOf } from '../lib/items';
   import { similar } from '../state/library';
@@ -15,23 +16,34 @@
   const api = $derived(plex.api!);
   let items = $state.raw<Item[]>(kept.similar ?? []);
 
-  function ask() {
-    if (kept.similar) return;
+  /** The newest question: an older answer is not drawn over a newer one. */
+  let asked = 0;
+  function ask(revision: number) {
+    const mine = ++asked;
     similar(id).then(
       (found) => {
+        // Nothing where there was something is a server that could not say: what is shown stays.
+        if (mine !== asked || (!found.length && items.length)) return;
         kept.similar = found;
+        kept.similarAt = revision;
         items = found;
       },
       () => {},
     );
   }
-  ask();
+  // Once, and again when a title of it may have been watched since.
+  $effect(() => {
+    const now = plex.revision;
+    untrack(() => {
+      if (kept.similarAt !== now) ask(now);
+    });
+  });
 </script>
 
 {#if items.length}
   <fp-shelf title={t('title.similar')}>
     {#each items as other (other.ratingKey)}
-      <fp-card {...cardOf(api, other)} onpress={() => nav.go({ kind: 'item', id: other.ratingKey, seen: seenOf(api, other) })} />
+      <fp-card {...cardOf(api, other)} {...menuOf(other)} onpress={() => nav.go({ kind: 'item', id: other.ratingKey, seen: seenOf(api, other) })} />
     {/each}
   </fp-shelf>
 {/if}

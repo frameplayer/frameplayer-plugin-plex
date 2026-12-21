@@ -122,6 +122,31 @@ live('a real server', () => {
     expect(run.errors).toEqual([]);
   }, LONG);
 
+  test("a card's menu marks a film and forgets where one was left, and the row of what goes on follows", async () => {
+    const id = films[0].ratingKey;
+    await unmark(id);
+    try {
+      await server(`/:/progress?identifier=com.plexapp.plugins.library&key=${id}&time=120000&state=stopped`);
+      const page = await run.mount();
+      const card = () => cardsIn(page.find('shelf', run.strings['home.continue'])).find((c) => c.props.id === id);
+      await page.menu((await run.until(card, { timeout: LONG }))!, 'unwatched');
+      await run.until(() => !page.query('shelf', run.strings['home.continue']) || !card(), { timeout: LONG });
+      expect((await itemOf(id)).viewOffset).toBeUndefined();
+      await page.unmount();
+      // The filters another test set are kept for the library: its cards are looked at in a search.
+      const grid = await run.mount({ kind: 'search', query: films[0].title });
+      await run.until(() => grid.find('card', { id }), { timeout: LONG });
+      await grid.menu(grid.find('card', { id }), 'watched');
+      await run.until(() => grid.find('card', { id }).props.watched === true, { timeout: LONG });
+      expect((await itemOf(id)).viewCount).toBe(1);
+      await grid.menu(grid.find('card', { id }), 'unwatched');
+      await run.until(() => !grid.find('card', { id }).props.watched, { timeout: LONG });
+      expect((await itemOf(id)).viewCount).toBeUndefined();
+    } finally {
+      await unmark(id);
+    }
+  }, LONG);
+
   test('a film is the file itself, and the server gives its bytes', async () => {
     const film = await run.open({ key: films[0].ratingKey, source: serverId });
     expect(film?.refused, JSON.stringify(film)).toBeUndefined();

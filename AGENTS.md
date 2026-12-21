@@ -19,4 +19,6 @@ documentation is. Run commands with Bun: `bun run dev`, `bun run check`, `bunx f
   redder than Plex's yellow, and without a play triangle.
 - Never go around a refusal of the server to play: `decision` is asked before every film, and its words are shown.
 - An answer a page does without is caught with `without` (`src/state/library.ts`), which lets a refused token through.
+- A title's card gets its menu from `menuOf` (`src/components/cardMenu.ts`). A list that shows titles is read again
+  when `plex.revision` moves, or takes the marks set here with `withMarks`: a mark set in a menu must not leave it old.
 - A page keeps what it has read in its `memo` (`src/state/nav.svelte.ts`), so that the way back draws at once.

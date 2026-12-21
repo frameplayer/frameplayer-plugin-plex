@@ -56,6 +56,35 @@ export const isWatched = (item: Item): boolean =>
 /** How many episodes of a show or a season are left to see. */
 export const unwatchedCount = (item: Item): number => Math.max(0, (item.leafCount ?? 0) - (item.viewedLeafCount ?? 0));
 
+const MARKED = new Set(['movie', 'show', 'season', 'episode', 'clip']);
+
+/**
+ * Which marks a title's card offers; null for what is no title of its own. One stopped in the middle takes both, as in
+ * Plex's own apps: "watched" ends it, and "unwatched" forgets where it was left, which takes it out of "Continue
+ * watching".
+ */
+export function marksFor(item: Item): { watched: boolean; unwatched: boolean } | null {
+  if (!MARKED.has(String(item.type))) return null;
+  if (item.leafCount !== undefined) return { watched: unwatchedCount(item) > 0, unwatched: (item.viewedLeafCount ?? 0) > 0 };
+  const begun = stoppedAt(item) > 0;
+  return { watched: begun || !isWatched(item), unwatched: begun || isWatched(item) };
+}
+
+/** An item as the server has it after a mark, for a list that is not read again. */
+export const withMark = (item: Item, watched: boolean): Item => ({
+  ...item,
+  viewOffset: undefined,
+  viewCount: watched ? Math.max(1, item.viewCount ?? 0) : undefined,
+  ...(item.leafCount !== undefined && { viewedLeafCount: watched ? item.leafCount : 0 }),
+});
+
+/**
+ * A title's page in Plex's own web app, for the viewer's browser: which server and which title, and nothing of the
+ * viewer. The browser signs in by itself. Not in the server's documentation: it is the address the app itself uses.
+ */
+export const webPage = (serverId: string | undefined, id: string): string | undefined =>
+  serverId ? `https://app.plex.tv/desktop/#!/server/${encodeURIComponent(serverId)}/details?key=${encodeURIComponent(`/library/metadata/${id}`)}` : undefined;
+
 /** How far an item is watched, 0 to 1; undefined where there is nothing to draw. */
 export function progress(item: Item): number | undefined {
   const part = (item.viewOffset ?? 0) / (item.duration || Infinity);

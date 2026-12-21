@@ -5,7 +5,7 @@
 
 import { Unauthorized, type Api, type Listing } from '../plex/api';
 import type { Container, Directory, Item } from '../plex/types';
-import { personId } from '../lib/items';
+import { personId, withMark } from '../lib/items';
 import { plex } from './session.svelte';
 
 /** Libraries the plugin shows: what holds video. Music and photos are left to their own players. */
@@ -217,5 +217,17 @@ export function search(words: string): Promise<{ items: Item[]; people: Director
 /** Marks a title seen or not. The pages that show it ask again (`plex.revision`). */
 export async function setWatched(id: string, watched: boolean): Promise<void> {
   await plex.ask((api) => api.setWatched(id, watched));
+  marked.set(id, { watched, revision: plex.revision + 1 });
   plex.touch();
+}
+
+/** The marks set here, each with the revision it made. */
+const marked = new Map<string, { watched: boolean; revision: number }>();
+
+/** The items with the marks set since `revision`: for a list that is not read again, or not yet. */
+export function withMarks(items: Item[], revision: number): Item[] {
+  return items.map((item) => {
+    const mark = marked.get(item.ratingKey);
+    return mark && mark.revision > revision ? withMark(item, mark.watched) : item;
+  });
 }

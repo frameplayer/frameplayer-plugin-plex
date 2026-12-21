@@ -2,6 +2,7 @@
   // The first tab: what is under way and next, the libraries, and the newest of each library.
   import { app, t } from '@frameplayer/plugin';
   import { untrack } from 'svelte';
+  import { menuOf } from '../components/cardMenu';
   import { Kept } from '../components/BrowseKept.svelte';
   import type { Directory, Item } from '../plex/types';
   import { cardOf, seenOf } from '../lib/items';
@@ -54,9 +55,9 @@
      2.0.0-beta.104 draws no such button, so there the card itself plays. -->
 {#snippet going(item: Item)}
   {#if playsFromCard}
-    <fp-card {...cardOf(plex.api!, item, 'continued')} onpress={() => nav.go({ kind: 'item', id: item.ratingKey, seen: seenOf(plex.api!, item) })} onplay={() => playOrSay(item.ratingKey)} />
+    <fp-card {...cardOf(plex.api!, item, 'continued')} {...menuOf(item)} onpress={() => nav.go({ kind: 'item', id: item.ratingKey, seen: seenOf(plex.api!, item) })} onplay={() => playOrSay(item.ratingKey)} />
   {:else}
-    <fp-card {...cardOf(plex.api!, item, 'continued')} onpress={() => playOrSay(item.ratingKey)} />
+    <fp-card {...cardOf(plex.api!, item, 'continued')} {...menuOf(item)} onpress={() => playOrSay(item.ratingKey)} />
   {/if}
 {/snippet}
 
@@ -111,7 +112,7 @@
           onmore={() => nav.go({ kind: 'library', id: library.key!, name: library.title ?? '', type: library.type!, newest: true })}
         >
           {#each row.items as item (item.ratingKey)}
-            <fp-card {...cardOf(plex.api!, item, 'poster')} onpress={() => nav.go({ kind: 'item', id: item.ratingKey, seen: seenOf(plex.api!, item) })} />
+            <fp-card {...cardOf(plex.api!, item, 'poster')} {...menuOf(item)} onpress={() => nav.go({ kind: 'item', id: item.ratingKey, seen: seenOf(plex.api!, item) })} />
           {/each}
         </fp-shelf>
       {/each}
